@@ -8,102 +8,128 @@
   <meta property="og:title" content="TRÉNERKA KICKBOXU" />
   <meta property="og:description" content="Offline plánovač 90-minútových kickboxových tréningov pre deti 8–16 rokov, zásobník cvikov a zápasový časovač." />
   <meta property="og:type" content="website" />
-  <meta name="theme-color" content="#1e3a5f" />
+  <meta name="theme-color" content="#EBF5F4" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="Trénerka kickboxu" />
   <link rel="manifest" href="./manifest.json" />
   <link rel="apple-touch-icon" sizes="180x180" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALQAAAC0CAMAAAAKE/YAAAAADFBMVEUeOl////8Pa2MsUH6lXpU7AAABsklEQVR42u3cQU7EMBBE0Sq4/53ZgsQoPe3E1Yb/twjxiDKOHVsjERERERERERERPdRnOtCgQR+NDg5coEGDBg0aNGjQoEGDBg16MNrf+vVXfvmhr0qj3UE7i3YP7STaXbRzaB+I9gLaIfRLgzvqPejXgrloF/+dSWhX75uqegPaRXTxGRpA6z20QmhXh2+VL/XjaHeekxeX+mm0yxOSOWiXZ35z0C5PsV+itRt9bZ6HLpjHoSvmaeiSeRi6Zp41evh4tA5EawHtEFoL6L1T06JZrRng42iV0fmVy71ogb7zns6/rGmMHpOudHmcHvRBPAutdx/jdfWeRcA/RTuwRuw8xn8uJRKr8dWpaQS9urDdiNZ9aEdei3XR2o9WcWUC+s730wehtfaqN472OWgdidbCnksOrf7u1qFop9Dqbn5G0SrsjU+Z5V3jyhtJCbSWjk6k0Fo5pLJ7m/lC/ZfRSqF1eUZhIlpXhxRmHbw6Ga0mWlG0WmiF0XofXfrTffS2QIMGDRo0aNC3oj+eDzRo0KBBgz4AzdwDNGjQoEGDBr0BzVeEggYNmoiIiIiIiIiIpvcFW5I29ifPo88AAAAASUVORK5CYII=" />
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231e3a5f'/%3E%3Crect x='9' y='49' width='46' height='5' rx='2.5' fill='%230f6b63'/%3E%3Ctext x='32' y='41' text-anchor='middle' font-family='system-ui,Arial,sans-serif' font-weight='800' font-size='28' fill='%23ffffff'%3EKB%3C/text%3E%3C/svg%3E" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2300A8A8'/%3E%3Crect x='9' y='49' width='46' height='5' rx='2.5' fill='%23FF2E93'/%3E%3Ctext x='32' y='41' text-anchor='middle' font-family='system-ui,Arial,sans-serif' font-weight='800' font-size='28' fill='%23ffffff'%3EKB%3C/text%3E%3C/svg%3E" />
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('trenerka_theme');
+        var theme = (saved === 'glass' || saved === 'synthwave' || saved === 'clean') ? saved : 'glass';
+        document.documentElement.setAttribute('data-theme', theme);
+      } catch (e) {
+        document.documentElement.setAttribute('data-theme', 'glass');
+      }
+    })();
+  </script>
   <style>
     /* ==========================================================================
-       TEMATICKÉ CSS PREMENNÉ (:root)
-       Všetky farby, pozadia, akcenty, okraje, tiene a písma sú definované tu,
-       aby sa dali neskôr prepínať témy bez zásahu do JavaScriptu.
+       TEMATICKÉ CSS PREMENNÉ (:root + 3 TÉMY: glass / synthwave / clean)
+       Spoločné akcenty: tyrkys #00A8A8, fuksia #FF2E93, oranžová #F97316.
        ========================================================================== */
-    :root {
-      /* Plátno a povrchy (60 % neutrálne pozadie, 30 % štrukturálne plochy) */
-      --bg-canvas: #f5f6f8;
-      --bg-surface: #ffffff;
-      --bg-surface-subtle: #f0f2f6;
-      --bg-surface-hover: #e7ebf1;
-      --bg-surface-active: #dfe5ee;
-      --bg-phase-header: #f4f6f9;
-      --bg-phase-org: #f8f9fb;
-      --bg-drop-target: #e8f0fa;
-      --bg-overlay: rgba(17, 24, 39, 0.48);
-      --bg-header: rgba(255, 255, 255, 0.94);
-      --bg-pinned: #ffffff;
+    :root,
+    html[data-theme="glass"] {
+      /* Značkové akcenty */
+      --brand-turquoise: #00A8A8;
+      --brand-fuchsia: #FF2E93;
+      --brand-orange: #F97316;
+
+      /* Plátno a povrchy – predvolená téma "glass" (🎨 Deň) */
+      --bg-canvas: #EBF5F4;
+      --bg-canvas-image:
+        radial-gradient(circle at 12% 14%, rgba(0, 168, 168, 0.24) 0%, rgba(0, 168, 168, 0) 44%),
+        radial-gradient(circle at 86% 18%, rgba(255, 46, 147, 0.17) 0%, rgba(255, 46, 147, 0) 42%),
+        radial-gradient(circle at 52% 88%, rgba(249, 115, 22, 0.18) 0%, rgba(249, 115, 22, 0) 46%),
+        radial-gradient(circle at 88% 82%, rgba(0, 168, 168, 0.16) 0%, rgba(0, 168, 168, 0) 38%);
+      --bg-canvas-size: auto;
+      --bg-surface: rgba(255, 255, 255, 0.82);
+      --bg-surface-solid: #ffffff;
+      --bg-surface-subtle: rgba(235, 245, 244, 0.86);
+      --bg-surface-hover: rgba(220, 238, 237, 0.92);
+      --bg-surface-active: rgba(204, 230, 228, 0.96);
+      --bg-phase-card: rgba(255, 255, 255, 0.85);
+      --bg-phase-header: rgba(240, 249, 248, 0.88);
+      --bg-phase-org: rgba(247, 251, 251, 0.85);
+      --bg-drop-target: rgba(0, 168, 168, 0.14);
+      --bg-overlay: rgba(18, 14, 30, 0.52);
+      --bg-header: rgba(255, 255, 255, 0.82);
+      --bg-pinned: rgba(255, 255, 255, 0.84);
+      --glass-blur: blur(12px);
+      --phase-card-blur: blur(12px);
 
       /* Okraje */
-      --border-subtle: #dfe4ec;
-      --border-strong: #c4cdd9;
-      --border-focus: #1e3a5f;
+      --border-subtle: rgba(17, 54, 62, 0.13);
+      --border-strong: rgba(17, 54, 62, 0.24);
+      --border-focus: #00A8A8;
 
       /* Typografia – farby */
       --text-primary: #141923;
-      --text-secondary: #475365;
-      --text-muted: #667387;
+      --text-secondary: #3C4A5B;
+      --text-muted: #5C6B7D;
       --text-on-accent: #ffffff;
 
-      /* Akcenty (10 % rozpočet pre hlavné akcie) */
-      --accent-primary: #1e3a5f;
-      --accent-primary-hover: #162c49;
-      --accent-soft: #ebf1f8;
-      --accent-soft-border: #c7d7eb;
+      /* Akcenty */
+      --accent-primary: #00A8A8;
+      --accent-primary-hover: #008B8B;
+      --accent-soft: rgba(0, 168, 168, 0.13);
+      --accent-soft-border: rgba(0, 168, 168, 0.36);
 
       /* Aktívne vedenie tréningu */
-      --session-accent: #0f6b63;
-      --session-accent-hover: #0b554e;
-      --session-bg: #eaf6f4;
-      --session-border: #b6dfd9;
+      --session-accent: #FF2E93;
+      --session-accent-hover: #DF1C7C;
+      --session-bg: rgba(255, 46, 147, 0.10);
+      --session-border: rgba(255, 46, 147, 0.34);
 
       /* Sémantické stavy (vždy spárované s textom/symbolom) */
-      --status-ok: #157347;
-      --status-ok-bg: #eef8f2;
-      --status-ok-border: #b8e1ca;
+      --status-ok: #0E7A5F;
+      --status-ok-bg: rgba(0, 168, 168, 0.12);
+      --status-ok-border: rgba(0, 168, 168, 0.35);
 
-      --status-warn: #9f5209;
-      --status-warn-bg: #fdf6ec;
-      --status-warn-border: #f0d2a2;
+      --status-warn: #C2410C;
+      --status-warn-bg: rgba(249, 115, 22, 0.13);
+      --status-warn-border: rgba(249, 115, 22, 0.38);
 
-      --status-danger: #be2525;
-      --status-danger-hover: #9f1d1d;
-      --status-danger-bg: #fdf0f0;
-      --status-danger-border: #f2c0c0;
+      --status-danger: #D81B60;
+      --status-danger-hover: #B71550;
+      --status-danger-bg: rgba(255, 46, 147, 0.11);
+      --status-danger-border: rgba(255, 46, 147, 0.36);
 
       /* Zápasový časovač – fázy */
-      --timer-idle-bg: #f0f2f6;
-      --timer-idle-border: #d5dce6;
+      --timer-idle-bg: rgba(235, 245, 244, 0.88);
+      --timer-idle-border: rgba(0, 168, 168, 0.24);
       --timer-idle-text: #141923;
 
-      --timer-round-bg: #edf8f2;
-      --timer-round-border: #a9dbc0;
-      --timer-round-text: #11613b;
+      --timer-round-bg: rgba(0, 168, 168, 0.14);
+      --timer-round-border: rgba(0, 168, 168, 0.45);
+      --timer-round-text: #0A6969;
 
-      --timer-rest-bg: #fdf5e8;
-      --timer-rest-border: #ecc98e;
-      --timer-rest-text: #8f4807;
+      --timer-rest-bg: rgba(249, 115, 22, 0.15);
+      --timer-rest-border: rgba(249, 115, 22, 0.48);
+      --timer-rest-text: #B44507;
 
-      --timer-warn-bg: #fdeeee;
-      --timer-warn-border: #efa8a8;
-      --timer-warn-text: #b41f1f;
+      --timer-warn-bg: rgba(255, 46, 147, 0.14);
+      --timer-warn-border: rgba(255, 46, 147, 0.48);
+      --timer-warn-text: #C21265;
 
       /* Progress bar */
-      --progress-track: #e4e8ef;
-      --progress-fill: #1e3a5f;
-      --progress-fill-ideal: #157347;
-      --progress-fill-over: #be2525;
+      --progress-track: rgba(17, 54, 62, 0.12);
+      --progress-fill: #00A8A8;
+      --progress-fill-ideal: #0E8F78;
+      --progress-fill-over: #FF2E93;
 
       /* Posuvníky (scrollbars) */
-      --scrollbar-thumb: #cbd3df;
-      --scrollbar-thumb-hover: #aab6c8;
+      --scrollbar-thumb: rgba(0, 138, 138, 0.32);
+      --scrollbar-thumb-hover: rgba(0, 138, 138, 0.54);
 
       /* Úrovne pokročilosti */
-      --level-beginner: #157347;
-      --level-advanced: #be2525;
-      --level-neutral: #5a6678;
+      --level-beginner: #0E7A5F;
+      --level-advanced: #D81B60;
+      --level-neutral: #5C6B7D;
 
       /* Písma (100 % offline systémové fonty) */
       --font-display: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", "Helvetica Neue", Arial, sans-serif;
@@ -117,18 +143,18 @@
       --radius-full: 9999px;
 
       /* Tiene (jedna jemná úroveň hĺbky) */
-      --shadow-sm: 0 1px 2px rgba(17, 24, 39, 0.05);
-      --shadow-md: 0 8px 24px rgba(17, 24, 39, 0.12);
-      --shadow-pinned: 0 3px 10px rgba(17, 24, 39, 0.05);
-      --focus-ring: 0 0 0 3px rgba(30, 58, 95, 0.22);
+      --shadow-sm: 0 2px 10px rgba(17, 45, 56, 0.06);
+      --shadow-md: 0 10px 28px rgba(17, 45, 56, 0.14);
+      --shadow-pinned: 0 3px 10px rgba(17, 45, 56, 0.06);
+      --focus-ring: 0 0 0 3px rgba(0, 168, 168, 0.28);
 
       /* Multimédiá a Lightbox */
-      --media-thumb-bg: #eef1f6;
+      --media-thumb-bg: rgba(235, 245, 244, 0.9);
       --media-scrim: rgba(17, 24, 39, 0.72);
       --media-lightbox-bg: rgba(10, 14, 22, 0.88);
       --media-stage-bg: #111620;
 
-      /* Tlač / PDF (čiernobiela A4 tabuľka) */
+      /* Tlač / PDF (čiernobiela A4 tabuľka – nemení sa naprieč témami) */
       --print-bg: #ffffff;
       --print-ink: #000000;
       --print-ink-muted: #333333;
@@ -142,6 +168,155 @@
       --touch-min: 44px;
       --container-max: 1440px;
       --transition-fast: 150ms cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    /* TÉMA 2: "synthwave" (🌙 Noc) – tmavé retro pozadie s mriežkou + tmavý horný panel,
+       ale karty jednotlivých fáz tréningu zostávajú čisto biele (#FFFFFF) s tmavým písmom */
+    html[data-theme="synthwave"] {
+      --bg-canvas: #120E1E;
+      --bg-canvas-image:
+        linear-gradient(to right, rgba(0, 168, 168, 0.11) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 46, 147, 0.09) 1px, transparent 1px),
+        radial-gradient(circle at 14% 12%, rgba(0, 168, 168, 0.20) 0%, rgba(0, 168, 168, 0) 44%),
+        radial-gradient(circle at 86% 16%, rgba(255, 46, 147, 0.20) 0%, rgba(255, 46, 147, 0) 44%),
+        radial-gradient(circle at 50% 92%, rgba(249, 115, 22, 0.14) 0%, rgba(249, 115, 22, 0) 48%);
+      --bg-canvas-size: 36px 36px, 36px 36px, auto, auto, auto;
+      --bg-surface: rgba(25, 19, 43, 0.90);
+      --bg-surface-solid: #1B1430;
+      --bg-surface-subtle: #251D3E;
+      --bg-surface-hover: #30264F;
+      --bg-surface-active: #3B2F61;
+      --bg-phase-card: #FFFFFF;
+      --bg-phase-header: #F3F7F8;
+      --bg-phase-org: #FFFFFF;
+      --bg-drop-target: rgba(0, 168, 168, 0.20);
+      --bg-overlay: rgba(8, 5, 16, 0.72);
+      --bg-header: rgba(18, 14, 30, 0.92);
+      --bg-pinned: rgba(22, 17, 38, 0.95);
+      --glass-blur: blur(10px);
+      --phase-card-blur: none;
+
+      --border-subtle: rgba(255, 255, 255, 0.13);
+      --border-strong: rgba(255, 255, 255, 0.25);
+      --border-focus: #00A8A8;
+
+      --text-primary: #F5F2FC;
+      --text-secondary: #CFC7E4;
+      --text-muted: #9E94BC;
+      --text-on-accent: #ffffff;
+
+      --accent-primary: #00A8A8;
+      --accent-primary-hover: #00C2C2;
+      --accent-soft: rgba(0, 168, 168, 0.20);
+      --accent-soft-border: rgba(0, 168, 168, 0.48);
+
+      --session-accent: #FF2E93;
+      --session-accent-hover: #FF4CA3;
+      --session-bg: rgba(255, 46, 147, 0.18);
+      --session-border: rgba(255, 46, 147, 0.46);
+
+      --status-ok: #2DD4BF;
+      --status-ok-bg: rgba(0, 168, 168, 0.18);
+      --status-ok-border: rgba(45, 212, 191, 0.42);
+
+      --status-warn: #FB923C;
+      --status-warn-bg: rgba(249, 115, 22, 0.18);
+      --status-warn-border: rgba(249, 115, 22, 0.46);
+
+      --status-danger: #FF5CA8;
+      --status-danger-hover: #FF2E93;
+      --status-danger-bg: rgba(255, 46, 147, 0.18);
+      --status-danger-border: rgba(255, 46, 147, 0.48);
+
+      --timer-idle-bg: #201936;
+      --timer-idle-border: rgba(0, 168, 168, 0.34);
+      --timer-idle-text: #F5F2FC;
+
+      --timer-round-bg: rgba(0, 168, 168, 0.20);
+      --timer-round-border: rgba(0, 168, 168, 0.56);
+      --timer-round-text: #5EEAD4;
+
+      --timer-rest-bg: rgba(249, 115, 22, 0.20);
+      --timer-rest-border: rgba(249, 115, 22, 0.56);
+      --timer-rest-text: #FDBA74;
+
+      --timer-warn-bg: rgba(255, 46, 147, 0.22);
+      --timer-warn-border: rgba(255, 46, 147, 0.58);
+      --timer-warn-text: #FF85C0;
+
+      --progress-track: rgba(255, 255, 255, 0.14);
+      --progress-fill: #00A8A8;
+      --progress-fill-ideal: #2DD4BF;
+      --progress-fill-over: #FF2E93;
+
+      --scrollbar-thumb: rgba(0, 168, 168, 0.42);
+      --scrollbar-thumb-hover: rgba(255, 46, 147, 0.62);
+
+      --level-beginner: #2DD4BF;
+      --level-advanced: #FF5CA8;
+      --level-neutral: #B8AFD1;
+
+      --shadow-sm: 0 2px 14px rgba(0, 0, 0, 0.36);
+      --shadow-md: 0 12px 32px rgba(0, 0, 0, 0.52);
+      --shadow-pinned: 0 4px 14px rgba(0, 0, 0, 0.38);
+      --focus-ring: 0 0 0 3px rgba(0, 168, 168, 0.42);
+
+      --media-thumb-bg: #261E40;
+    }
+
+    /* Čisto biele karty fáz tréningu s tmavým písmom v téme "synthwave" pre maximálny kontrast */
+    html[data-theme="synthwave"] .phase-block {
+      --bg-surface: #FFFFFF;
+      --bg-surface-solid: #FFFFFF;
+      --bg-surface-subtle: #EFF5F5;
+      --bg-surface-hover: #E1EDED;
+      --bg-surface-active: #D4E6E6;
+      --bg-phase-card: #FFFFFF;
+      --bg-phase-header: #F3F8F8;
+      --bg-phase-org: #FFFFFF;
+      --bg-drop-target: #DCF3F3;
+      --border-subtle: #DCE5E8;
+      --border-strong: #BFCFD4;
+      --text-primary: #141923;
+      --text-secondary: #3C4A5B;
+      --text-muted: #5C6B7D;
+      --accent-soft: #E5F6F6;
+      --accent-soft-border: #99DFDF;
+      --status-ok: #0E7A5F;
+      --status-ok-bg: #E6F7F3;
+      --status-ok-border: #9EDEC9;
+      --status-warn: #C2410C;
+      --status-warn-bg: #FFF3EB;
+      --status-warn-border: #FDBA8C;
+      --status-danger: #D81B60;
+      --status-danger-bg: #FFF0F6;
+      --status-danger-border: #FBCFE8;
+      --media-thumb-bg: #EEF4F4;
+      color: var(--text-primary);
+    }
+
+    /* TÉMA 3: "clean" (✨ Čistá) – čisté mentolové pozadie #EBF5F4 a plné biele karty bez gradientov */
+    html[data-theme="clean"] {
+      --bg-canvas: #EBF5F4;
+      --bg-canvas-image: none;
+      --bg-canvas-size: auto;
+      --bg-surface: #FFFFFF;
+      --bg-surface-solid: #FFFFFF;
+      --bg-surface-subtle: #EEF5F4;
+      --bg-surface-hover: #E1EEEC;
+      --bg-surface-active: #D5E7E5;
+      --bg-phase-card: #FFFFFF;
+      --bg-phase-header: #F4F9F9;
+      --bg-phase-org: #F8FCFC;
+      --bg-drop-target: #E2F5F5;
+      --bg-header: rgba(255, 255, 255, 0.96);
+      --bg-pinned: #FFFFFF;
+      --glass-blur: none;
+      --phase-card-blur: none;
+      --border-subtle: #D8E6E4;
+      --border-strong: #B8CFCC;
+      --shadow-sm: 0 1px 2px rgba(17, 45, 56, 0.05);
+      --shadow-pinned: 0 2px 8px rgba(17, 45, 56, 0.05);
     }
 
     @media (min-width: 1120px) {
@@ -169,8 +344,12 @@
       margin: 0;
       min-height: 100vh;
       background-color: var(--bg-canvas);
+      background-image: var(--bg-canvas-image);
+      background-size: var(--bg-canvas-size);
+      background-repeat: repeat;
       color: var(--text-primary);
       padding-bottom: calc(var(--mobile-nav-height) + env(safe-area-inset-bottom, 0px) + 16px);
+      transition: background-color 180ms ease, color 180ms ease;
     }
 
     body.is-planner-view {
@@ -242,30 +421,31 @@
       height: var(--header-height);
       background: var(--bg-header);
       border-bottom: 1px solid var(--border-subtle);
-      backdrop-filter: blur(10px);
-      -webkit-backdrop-filter: blur(10px);
+      backdrop-filter: var(--glass-blur);
+      -webkit-backdrop-filter: var(--glass-blur);
     }
 
     .header-inner {
       max-width: var(--container-max);
       height: 100%;
       margin: 0 auto;
-      padding: 0 16px;
+      padding: 0 12px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 24px;
+      gap: 10px;
     }
 
     @media (min-width: 1120px) {
       .header-inner {
-        padding: 0 24px;
+        padding: 0 18px;
+        gap: 16px;
       }
     }
 
     .brand-title {
       font-family: var(--font-display);
-      font-size: 1.05rem;
+      font-size: 0.94rem;
       font-weight: 800;
       letter-spacing: 0.02em;
       color: var(--text-primary);
@@ -275,7 +455,7 @@
 
     @media (min-width: 768px) {
       .brand-title {
-        font-size: 1.15rem;
+        font-size: 1.1rem;
       }
     }
 
@@ -361,14 +541,38 @@
     }
 
     .header-clock {
+      display: none;
       font-size: 0.85rem;
       color: var(--text-secondary);
       white-space: nowrap;
       flex-shrink: 0;
       text-align: right;
-      display: flex;
       align-items: center;
       gap: 8px;
+    }
+
+    @media (min-width: 480px) {
+      .header-clock {
+        display: flex;
+      }
+    }
+
+    @media (max-width: 479px) {
+      .header-inner {
+        padding: 0 8px;
+        gap: 6px;
+      }
+      .brand-title {
+        font-size: 0.82rem;
+      }
+      .header-right {
+        gap: 4px;
+      }
+      .header-action-btn {
+        min-height: 34px;
+        padding: 5px 6px;
+        font-size: 0.74rem;
+      }
     }
 
     .header-date {
@@ -398,8 +602,8 @@
       z-index: 45;
       background: var(--bg-header);
       border-top: 1px solid var(--border-subtle);
-      backdrop-filter: blur(10px);
-      -webkit-backdrop-filter: blur(10px);
+      backdrop-filter: var(--glass-blur);
+      -webkit-backdrop-filter: var(--glass-blur);
       padding-bottom: env(safe-area-inset-bottom, 0px);
     }
 
@@ -526,6 +730,8 @@
       border-radius: var(--radius-lg);
       padding: 18px;
       box-shadow: var(--shadow-sm);
+      backdrop-filter: var(--glass-blur);
+      -webkit-backdrop-filter: var(--glass-blur);
     }
 
     @media (min-width: 768px) {
@@ -1014,10 +1220,15 @@
       padding: 9px 12px;
       border: 1px solid var(--border-strong);
       border-radius: var(--radius-md);
-      background: var(--bg-surface);
+      background: var(--bg-surface-solid);
       color: var(--text-primary);
       font-size: 1rem; /* 16px bráni automatickému zoomu na iOS Safari */
       transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+    }
+
+    .select option {
+      background-color: var(--bg-surface-solid);
+      color: var(--text-primary);
     }
 
     @media (min-width: 768px) {
@@ -1540,7 +1751,9 @@
     .phase-block {
       border: 1px solid var(--border-subtle);
       border-radius: var(--radius-md);
-      background: var(--bg-surface);
+      background: var(--bg-phase-card);
+      backdrop-filter: var(--phase-card-blur);
+      -webkit-backdrop-filter: var(--phase-card-blur);
       overflow: hidden;
       transition: border-color var(--transition-fast), background-color var(--transition-fast);
     }
@@ -1713,7 +1926,7 @@
     /* Telo cvičebnej fázy (vnorené cviky) */
     .phase-body {
       padding: 0 14px 12px 14px;
-      background: var(--bg-surface);
+      background: var(--bg-phase-card);
     }
 
     .phase-block.drag-over-container .phase-body {
@@ -2390,7 +2603,7 @@
       max-width: 580px;
       max-height: 90vh;
       overflow-y: auto;
-      background: var(--bg-surface);
+      background: var(--bg-surface-solid);
       border: 1px solid var(--border-subtle);
       border-radius: var(--radius-lg);
       box-shadow: var(--shadow-md);
@@ -3230,8 +3443,12 @@
       }
 
       html,
-      body {
+      body,
+      html[data-theme],
+      html[data-theme] body {
         background: var(--print-bg) !important;
+        background-color: var(--print-bg) !important;
+        background-image: none !important;
         color: var(--print-ink) !important;
         margin: 0 !important;
         padding: 0 !important;
@@ -3442,6 +3659,9 @@
       </nav>
 
       <div class="header-right">
+        <button type="button" class="btn btn-subtle btn-sm header-action-btn" id="btn-theme-toggle" title="Prepnúť farebnú tému (Deň / Noc / Čistá)" aria-label="Prepnúť farebnú tému">
+          🎨 Deň
+        </button>
         <button type="button" class="btn btn-subtle btn-sm header-action-btn" id="btn-pwa-install-header" title="Nainštalovať aplikáciu na plochu zariadenia" hidden>
           <span class="header-label-short">Inštalovať</span>
           <span class="header-label-full">Inštalovať apku</span>
@@ -4186,8 +4406,15 @@
         SAVED_TRAININGS: 'tk_saved_trainings_v1',
         CURRENT_PLAN: 'tk_current_plan_v1',
         MATCH_SETTINGS: 'tk_match_settings_v1',
-        APP_IDEAS: 'tk_app_ideas_v1'
+        APP_IDEAS: 'tk_app_ideas_v1',
+        THEME: 'trenerka_theme'
       };
+
+      const THEMES = [
+        { id: 'glass', label: '🎨 Deň', themeColor: '#EBF5F4', statusBar: 'default' },
+        { id: 'synthwave', label: '🌙 Noc', themeColor: '#120E1E', statusBar: 'black-translucent' },
+        { id: 'clean', label: '✨ Čistá', themeColor: '#EBF5F4', statusBar: 'default' }
+      ];
 
       const MEDIA_DB_NAME = 'TrenerkaKickboxuMediaDB';
       const MEDIA_DB_VERSION = 1;
@@ -8275,6 +8502,53 @@
       }
 
       /* ======================================================================
+         PREPÍNAČ FAREBNÝCH TÉM (glass / synthwave / clean)
+         ====================================================================== */
+      function getSavedThemeId() {
+        try {
+          const saved = localStorage.getItem(STORAGE_KEYS.THEME);
+          if (THEMES.some(function (t) { return t.id === saved; })) {
+            return saved;
+          }
+        } catch (err) {
+          /* ignore */
+        }
+        return 'glass';
+      }
+
+      function applyTheme(themeId, persist) {
+        const themeObj = THEMES.find(function (t) { return t.id === themeId; }) || THEMES[0];
+        document.documentElement.setAttribute('data-theme', themeObj.id);
+        const btn = document.getElementById('btn-theme-toggle');
+        if (btn) {
+          btn.textContent = themeObj.label;
+          btn.setAttribute('aria-label', 'Aktívna téma: ' + themeObj.label + '. Kliknutím prepnete tému.');
+        }
+        const metaThemeColor = document.querySelector('meta[name="theme-color"]');
+        if (metaThemeColor) {
+          metaThemeColor.setAttribute('content', themeObj.themeColor);
+        }
+        const metaAppleStatus = document.querySelector('meta[name="apple-mobile-web-app-status-bar-style"]');
+        if (metaAppleStatus) {
+          metaAppleStatus.setAttribute('content', themeObj.statusBar);
+        }
+        if (persist) {
+          try {
+            localStorage.setItem(STORAGE_KEYS.THEME, themeObj.id);
+          } catch (err) {
+            /* ignore */
+          }
+        }
+      }
+
+      function cycleTheme() {
+        const currentId = document.documentElement.getAttribute('data-theme') || getSavedThemeId();
+        const idx = THEMES.findIndex(function (t) { return t.id === currentId; });
+        const next = THEMES[(idx + 1 + THEMES.length) % THEMES.length];
+        applyTheme(next.id, true);
+      }
+
+      /* ======================================================================
          PREPOJENIE UDALOSTÍ (EVENT LISTENERS)
          ====================================================================== */
       function clearAllDragIndicators() {
@@ -8507,6 +8781,9 @@
             showToast('Priamu tlač blokuje náhľadové okno – použite „Otvoriť v novom okne“ alebo „Stiahnuť na tlač“.');
           }
         });
+
+        // Prepínač 3 farebných tém (Deň -> Noc -> Čistá)
+        document.getElementById('btn-theme-toggle').addEventListener('click', cycleTheme);
 
         // Záloha a prenos dát (Notebook ↔ iPhone) + Inštalácia PWA
         document.getElementById('btn-open-backup').addEventListener('click', openBackupModal);
@@ -9173,6 +9450,7 @@
          ŠTART APLIKÁCIE
          ====================================================================== */
       function init() {
+        applyTheme(getSavedThemeId(), false);
         initStorageAndState();
         setActiveView(state.activeView);
         syncMobileTopPanel();
