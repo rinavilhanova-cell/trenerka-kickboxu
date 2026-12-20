@@ -3,7 +3,7 @@
    Používa výhradne relatívne cesty (./) pre podporu podpriečinkov.
    ============================================================================ */
 
-const CACHE_NAME = 'tk-cache-v3a';
+const CACHE_NAME = 'tk-cache-v3b';
 const PRECACHE_URLS = [
   './',
   './index.html',

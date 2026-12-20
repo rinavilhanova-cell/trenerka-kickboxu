@@ -2248,6 +2248,40 @@
       min-height: 1.4em;
     }
 
+    .wake-lock-indicator {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      margin-top: 10px;
+      padding: 3px 10px;
+      border-radius: var(--radius-full);
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-secondary);
+      font-size: 0.76rem;
+      font-weight: 600;
+      line-height: 1.3;
+      letter-spacing: 0.01em;
+    }
+
+    .wake-lock-indicator[hidden] {
+      display: none !important;
+    }
+
+    .wake-lock-indicator-compact {
+      margin-top: 0;
+      padding: 1px 7px;
+      font-size: 0.7rem;
+    }
+
+    .phase-timer-kicker-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
     .match-controls-main {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
@@ -3811,7 +3845,10 @@
             <div class="phase-timer-bar" id="phase-timer-bar" aria-live="polite">
               <div class="phase-timer-top">
                 <div class="phase-timer-meta">
-                  <span class="phase-timer-kicker" id="phase-timer-kicker">Odpočet fázy</span>
+                  <div class="phase-timer-kicker-row">
+                    <span class="phase-timer-kicker" id="phase-timer-kicker">Odpočet fázy</span>
+                    <span class="wake-lock-indicator wake-lock-indicator-compact" id="phase-wake-lock-indicator" hidden aria-live="polite">☀️ Displej aktívny</span>
+                  </div>
                   <span class="phase-timer-name" id="phase-timer-name"></span>
                 </div>
                 <div class="phase-timer-readout tabular" id="phase-timer-readout">00:00</div>
@@ -3867,6 +3904,7 @@
           </div>
           <div class="match-clock tabular" id="match-clock">02:00</div>
           <div class="match-subnote" id="match-subnote">Stlačte ŠTART pre začiatok 1. kola</div>
+          <div class="wake-lock-indicator" id="match-wake-lock-indicator" hidden aria-live="polite">☀️ Displej aktívny</div>
         </div>
 
         <div class="match-controls-main">
@@ -5032,28 +5070,82 @@
       const WakeLockManager = (function () {
         let sentinel = null;
         let activeRequested = false;
+        let acquiring = false;
+        const listeners = [];
+
+        function isActive() {
+          return !!(sentinel && !sentinel.released);
+        }
+
+        function notifyChange() {
+          const active = isActive();
+          listeners.forEach(function (fn) {
+            try {
+              fn(active);
+            } catch (err) {
+              // Ignorovať chybu v poslucháčovi UI
+            }
+          });
+        }
+
+        function onChange(fn) {
+          if (typeof fn === 'function') {
+            listeners.push(fn);
+          }
+        }
 
         async function acquire() {
-          if (!('wakeLock' in navigator) || !navigator.wakeLock) return;
-          if (sentinel) return;
+          if (!activeRequested) return;
+          if (document.visibilityState !== 'visible') return;
+          if (!('wakeLock' in navigator) || !navigator.wakeLock || typeof navigator.wakeLock.request !== 'function') {
+            notifyChange();
+            return;
+          }
+          if (isActive() || acquiring) return;
+
+          acquiring = true;
           try {
-            sentinel = await navigator.wakeLock.request('screen');
-            sentinel.addEventListener('release', function () {
+            const lock = await navigator.wakeLock.request('screen');
+            acquiring = false;
+
+            if (!activeRequested || document.visibilityState !== 'visible') {
+              try {
+                await lock.release();
+              } catch (relErr) {
+                // Ignorovať chybu pri okamžitom uvoľnení
+              }
               sentinel = null;
+              notifyChange();
+              return;
+            }
+
+            sentinel = lock;
+            sentinel.addEventListener('release', function () {
+              if (sentinel === lock) {
+                sentinel = null;
+              }
+              notifyChange();
             });
+            notifyChange();
           } catch (err) {
+            acquiring = false;
             sentinel = null;
+            notifyChange();
           }
         }
 
         async function release() {
-          if (!sentinel) return;
-          try {
-            await sentinel.release();
-          } catch (err) {
-            // Ignorovať chybu uvoľnenia
-          }
+          activeRequested = false;
+          const current = sentinel;
           sentinel = null;
+          if (current) {
+            try {
+              await current.release();
+            } catch (err) {
+              // Ignorovať chybu uvoľnenia
+            }
+          }
+          notifyChange();
         }
 
         function sync(shouldHold) {
@@ -5068,10 +5160,21 @@
         document.addEventListener('visibilitychange', function () {
           if (document.visibilityState === 'visible' && activeRequested) {
             acquire();
+          } else if (document.visibilityState !== 'visible') {
+            notifyChange();
           }
         });
 
-        return { sync: sync };
+        window.addEventListener('pagehide', function () {
+          release();
+        });
+
+        return {
+          sync: sync,
+          release: release,
+          isActive: isActive,
+          onChange: onChange
+        };
       })();
 
       /* ======================================================================
@@ -5709,6 +5812,8 @@
         if (viewName === 'history') {
           renderHistory();
         }
+
+        syncGlobalWakeLock();
       }
 
       function syncMobileTopPanel() {
@@ -6336,10 +6441,12 @@
 
         state.plan.activeSession = false;
         state.plan.sessionStartedAt = null;
+        closePhaseTimer();
 
         persistExercises();
         persistSavedTrainings();
         persistCurrentPlan();
+        syncGlobalWakeLock();
         renderPlanner();
         renderExerciseBank();
         renderHistory();
@@ -6617,9 +6724,25 @@
       /* ======================================================================
          ODPOČET FÁZY (PHASE COUNTDOWN TIMER)
          ====================================================================== */
+      function renderWakeLockIndicators() {
+        const wakeActive = WakeLockManager.isActive();
+        const matchInd = document.getElementById('match-wake-lock-indicator');
+        if (matchInd) {
+          matchInd.hidden = !(wakeActive && matchTimer.status === 'running' && state.activeView === 'timer');
+        }
+        const phaseInd = document.getElementById('phase-wake-lock-indicator');
+        if (phaseInd) {
+          phaseInd.hidden = !(wakeActive && phaseTimer.open && phaseTimer.status === 'running' && state.activeView === 'planner');
+        }
+      }
+
+      WakeLockManager.onChange(renderWakeLockIndicators);
+
       function syncGlobalWakeLock() {
-        const anyRunning = phaseTimer.status === 'running' || matchTimer.status === 'running';
-        WakeLockManager.sync(anyRunning);
+        const matchShouldHold = matchTimer.status === 'running' && state.activeView === 'timer';
+        const phaseShouldHold = phaseTimer.open && phaseTimer.status === 'running' && state.activeView === 'planner';
+        WakeLockManager.sync(matchShouldHold || phaseShouldHold);
+        renderWakeLockIndicators();
       }
 
       function openAndStartPhaseTimer(phaseUid) {
@@ -6727,6 +6850,8 @@
         } else {
           toggleBtn.textContent = 'ŠTART';
         }
+
+        renderWakeLockIndicators();
       }
 
       /* ======================================================================
@@ -6952,6 +7077,8 @@
           navTimerInd.hidden = true;
           mobileTimerLbl.textContent = 'Časovač';
         }
+
+        renderWakeLockIndicators();
       }
 
       /* ======================================================================
@@ -9436,12 +9563,13 @@
           }
         });
 
-        // Okamžité dorovnanie oboch časovačov pri návrate z pozadia (iOS/Windows)
+        // Okamžité dorovnanie oboch časovačov a obnova Wake Lock pri návrate z pozadia (iOS/Windows)
         document.addEventListener('visibilitychange', function () {
           if (document.visibilityState === 'visible') {
             tickPhaseTimer();
             tickMatchTimer();
             updateHeaderClock();
+            syncGlobalWakeLock();
           }
         });
       }
