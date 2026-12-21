@@ -3296,8 +3296,30 @@
     }
 
     .backup-action-card.is-import {
-      background: var(--bg-phase-org);
+      background: var(--bg-surface-subtle);
       border-color: var(--border-strong);
+    }
+
+    .backup-last-export {
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+      font-weight: 600;
+    }
+
+    .backup-card-divider {
+      border-top: 1px dashed var(--border-subtle);
+      padding-top: 8px;
+      margin-top: 2px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .backup-card-hint {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      line-height: 1.42;
+      margin: 0;
     }
 
     .backup-card-title {
@@ -4354,7 +4376,8 @@
       </div>
       <div class="modal-body">
         <div class="backup-summary-box">
-          <div class="backup-summary-primary tabular" id="backup-media-size">Veľkosť uložených médií: 0,0 MB</div>
+          <div class="backup-summary-primary tabular" id="backup-last-export">Posledný export: zatiaľ nebol vykonaný</div>
+          <div class="backup-last-export tabular" id="backup-media-size">Veľkosť uložených médií: 0,0 MB</div>
           <div class="backup-summary-meta tabular" id="backup-data-summary"></div>
         </div>
 
@@ -4362,27 +4385,25 @@
 
         <div class="backup-action-grid">
           <div class="backup-action-card">
-            <h3 class="backup-card-title">1. Rýchla záloha (bez médií)</h3>
-            <p class="backup-card-desc">Exportuje všetky textové dáta (cviky vrátane väzieb na médiá, šablóny, rozpracovaný plán, uložené tréningy, históriu, poznámky, nápady pre apku a nastavenia časovača). Rýchly, malý súbor na každodenný prenos.</p>
+            <h3 class="backup-card-title">1. Exportovať zálohu (.json)</h3>
+            <p class="backup-card-desc">Stiahne všetky dáta aplikácie (plán tréningu, zásobník cvikov a počítadlá použitia, šablóny, históriu, poznámky, nápady, nastavenia časovača aj zvolenú farebnú tému) do jedného JSON súboru pre prenos medzi notebookom a iPhonom.</p>
             <div class="backup-card-actions">
-              <button type="button" class="btn btn-primary btn-sm" id="btn-backup-quick">⚡ Rýchla záloha (bez médií)</button>
+              <button type="button" class="btn btn-primary btn-sm" id="btn-backup-quick">📥 Stiahnuť zálohu (Export)</button>
             </div>
-          </div>
-
-          <div class="backup-action-card">
-            <h3 class="backup-card-title">2. Kompletná záloha (s fotkami a videami)</h3>
-            <p class="backup-card-desc">Exportuje všetky textové dáta PLUS všetky uložené fotky a krátke videá z pamäte zariadenia (IndexedDB). Ideálne pri prenose na nové zariadenie alebo kompletnej archivácii.</p>
-            <div class="backup-card-actions">
-              <button type="button" class="btn btn-sm" id="btn-backup-full">📦 Kompletná záloha (s fotkami a videami)</button>
+            <div class="backup-card-divider">
+              <p class="backup-card-hint">Potrebujete preniesť aj fotky a 8s videá z pamäte zariadenia (IndexedDB)? Použite kompletný export:</p>
+              <div class="backup-card-actions">
+                <button type="button" class="btn btn-subtle btn-sm" id="btn-backup-full">📦 Kompletná záloha (s fotkami a videami)</button>
+              </div>
             </div>
           </div>
 
           <div class="backup-action-card is-import">
-            <h3 class="backup-card-title">3. Importovať zálohu (.json)</h3>
-            <p class="backup-card-desc">Pri importe <strong>rýchlej zálohy</strong> sa prepíšu len textové dáta – všetky fotky a videá už uložené v zariadení zostanú bezpečne zachované. Pri <strong>kompletnej zálohe</strong> sa obnovia texty aj médiá.</p>
+            <h3 class="backup-card-title">2. Nahrať zálohu (.json)</h3>
+            <p class="backup-card-desc">Vyberte súbor zálohy z tejto aplikácie. Pred prepísaním dát sa súbor overí a zobrazí sa prehľad na potvrdenie. Pri štandardnej zálohe zostanú fotky a videá v zariadení nedotknuté.</p>
             <div class="backup-card-actions">
               <input type="file" id="backup-import-input" accept=".json,application/json" hidden />
-              <button type="button" class="btn btn-sm" id="btn-backup-import">📥 Importovať zálohu (.json)</button>
+              <button type="button" class="btn btn-sm" id="btn-backup-import">📤 Nahrať zálohu (Import)</button>
             </div>
           </div>
         </div>
@@ -4445,7 +4466,8 @@
         CURRENT_PLAN: 'tk_current_plan_v1',
         MATCH_SETTINGS: 'tk_match_settings_v1',
         APP_IDEAS: 'tk_app_ideas_v1',
-        THEME: 'trenerka_theme'
+        THEME: 'trenerka_theme',
+        LAST_EXPORT_AT: 'trenerka_last_export_at'
       };
 
       const THEMES = [
@@ -8138,13 +8160,30 @@
 
       function buildBackupFilename(backupType, dateObj) {
         const d = dateObj || new Date();
-        const dd = String(d.getDate()).padStart(2, '0');
-        const mm = String(d.getMonth() + 1).padStart(2, '0');
         const yyyy = String(d.getFullYear());
-        const hh = String(d.getHours()).padStart(2, '0');
-        const min = String(d.getMinutes()).padStart(2, '0');
-        const tag = backupType === 'kompletna' ? 'kompletna' : 'rychla';
-        return 'trenerka_kickboxu_' + tag + '_' + dd + '_' + mm + '_' + yyyy + '_' + hh + '_' + min + '.json';
+        const mm = String(d.getMonth() + 1).padStart(2, '0');
+        const dd = String(d.getDate()).padStart(2, '0');
+        if (backupType === 'kompletna') {
+          return 'trenerka-zaloha-kompletna-' + yyyy + '-' + mm + '-' + dd + '.json';
+        }
+        return 'trenerka-zaloha-' + yyyy + '-' + mm + '-' + dd + '.json';
+      }
+
+      function getLastExportTimestamp() {
+        try {
+          const val = localStorage.getItem(STORAGE_KEYS.LAST_EXPORT_AT);
+          return val && typeof val === 'string' ? val : null;
+        } catch (err) {
+          return null;
+        }
+      }
+
+      function saveLastExportTimestamp(isoString) {
+        try {
+          localStorage.setItem(STORAGE_KEYS.LAST_EXPORT_AT, isoString);
+        } catch (err) {
+          // Ignorovať chybu zápisu dátumu posledného exportu
+        }
       }
 
       function blobToDataUrl(blob) {
@@ -8179,25 +8218,43 @@
         const a = document.createElement('a');
         a.href = url;
         a.download = filename;
+        a.rel = 'noopener';
+        a.style.display = 'none';
         document.body.appendChild(a);
         a.click();
-        a.remove();
+        window.setTimeout(function () {
+          try { a.remove(); } catch (e) { /* ignore */ }
+        }, 120);
         window.setTimeout(function () {
           try { URL.revokeObjectURL(url); } catch (e) { /* ignore */ }
-        }, 15000);
+        }, 30000);
       }
 
       function collectLocalStorageBackupData() {
+        const totalUsages = state.exercises.reduce(function (sum, ex) {
+          return sum + (parseInt(ex && ex.usageCount, 10) || 0);
+        }, 0);
+        const completedTrainings = state.savedTrainings.filter(function (tr) {
+          return !!(tr && tr.completed);
+        }).length;
+
         return {
           exercises: state.exercises,
           templates: state.templates,
           savedTrainings: state.savedTrainings,
           currentPlan: state.plan,
           appIdeas: state.appIdeas,
+          theme: getSavedThemeId(),
           matchSettings: {
             roundDurationSec: matchTimer.roundDurationSec,
             restDurationSec: matchTimer.restDurationSec,
             warn10sEnabled: matchTimer.warn10sEnabled
+          },
+          statsSummary: {
+            exercisesCount: state.exercises.length,
+            totalExerciseUsages: totalUsages,
+            savedTrainingsCount: state.savedTrainings.length,
+            completedTrainingsCount: completedTrainings
           }
         };
       }
@@ -8229,6 +8286,15 @@
 
       function updateBackupModalSummary() {
         updateMediaStorageIndicator();
+
+        const lastExportEl = document.getElementById('backup-last-export');
+        if (lastExportEl) {
+          const lastIso = getLastExportTimestamp();
+          lastExportEl.textContent = lastIso
+            ? 'Posledný export: ' + formatSlovakDateTime(lastIso)
+            : 'Posledný export: zatiaľ nebol vykonaný';
+        }
+
         const summaryEl = document.getElementById('backup-data-summary');
         if (!summaryEl) return;
         const exCount = state.exercises.length;
@@ -8249,22 +8315,25 @@
 
       function exportQuickBackup() {
         if (backupUiState.busy) return;
-        setBackupBusy(true, 'Pripravujem rýchlu zálohu...');
+        setBackupBusy(true, 'Pripravujem JSON zálohu...');
         try {
           const now = new Date();
+          const isoNow = now.toISOString();
           const payload = {
-            app: 'TRÉNERKA KICKBOXU',
+            app: 'trenerka-kickboxu',
+            version: '3c',
             backupType: 'rychla',
-            version: '1.0',
-            exportedAt: now.toISOString(),
+            exportedAt: isoNow,
             data: collectLocalStorageBackupData()
           };
           const filename = buildBackupFilename('rychla', now);
           downloadJsonFile(payload, filename);
-          setBackupStatus('Rýchla záloha bola stiahnutá: ' + filename, 'ok');
-          showToast('Rýchla záloha (bez médií) bola exportovaná.');
+          saveLastExportTimestamp(isoNow);
+          updateBackupModalSummary();
+          setBackupStatus('Záloha bola stiahnutá: ' + filename, 'ok');
+          showToast('Záloha bola úspešne stiahnutá (' + filename + ').');
         } catch (err) {
-          setBackupStatus((err && err.message) || 'Nepodarilo sa vytvoriť rýchlu zálohu.', 'error');
+          setBackupStatus((err && err.message) || 'Nepodarilo sa vytvoriť zálohu.', 'error');
         } finally {
           setBackupBusy(false);
         }
@@ -8302,16 +8371,19 @@
 
           setBackupStatus('Vytváram súbor kompletnej zálohy...', 'info');
           const now = new Date();
+          const isoNow = now.toISOString();
           const payload = {
-            app: 'TRÉNERKA KICKBOXU',
+            app: 'trenerka-kickboxu',
+            version: '3c',
             backupType: 'kompletna',
-            version: '1.0',
-            exportedAt: now.toISOString(),
+            exportedAt: isoNow,
             data: collectLocalStorageBackupData(),
             media: serializedMedia
           };
           const filename = buildBackupFilename('kompletna', now);
           downloadJsonFile(payload, filename);
+          saveLastExportTimestamp(isoNow);
+          updateBackupModalSummary();
           setBackupStatus('Kompletná záloha bola stiahnutá (' + serializedMedia.length + ' médií): ' + filename, 'ok');
           showToast('Kompletná záloha (vrátane médií) bola exportovaná.');
         } catch (err) {
@@ -8323,26 +8395,62 @@
 
       function validateParsedBackup(parsed) {
         if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
-          throw new Error('Súbor nemá platný formát JSON zálohy.');
+          throw new Error('Vybraný súbor nemá platný formát JSON zálohy. Žiadne dáta neboli prepísané.');
         }
-        const bType = parsed.backupType;
+
+        const appId = typeof parsed.app === 'string' ? parsed.app.trim() : '';
+        const isKnownApp = appId === 'trenerka-kickboxu' || appId === 'TRÉNERKA KICKBOXU';
+        if (!isKnownApp) {
+          throw new Error('Tento súbor nepochádza z aplikácie TRÉNERKA KICKBOXU. Žiadne dáta neboli prepísané.');
+        }
+
+        const bType = parsed.backupType || 'rychla';
         if (bType !== 'rychla' && bType !== 'kompletna') {
-          throw new Error('Neznámy alebo chýbajúci typ zálohy (očakáva sa „rychla“ alebo „kompletna“).');
+          throw new Error('Neznámy typ zálohy v súbore. Žiadne dáta neboli prepísané.');
         }
-        if (!parsed.data || typeof parsed.data !== 'object') {
-          throw new Error('V zálohe chýba sekcia textových dát („data“).');
+
+        if (!parsed.data || typeof parsed.data !== 'object' || Array.isArray(parsed.data)) {
+          throw new Error('V zálohe chýba alebo je poškodená sekcia dát („data“). Žiadne dáta neboli prepísané.');
         }
+
+        const data = parsed.data;
+        if (data.exercises !== undefined && !Array.isArray(data.exercises)) {
+          throw new Error('Zoznam cvikov v zálohe je poškodený. Žiadne dáta neboli prepísané.');
+        }
+        if (data.templates !== undefined && !Array.isArray(data.templates)) {
+          throw new Error('Zoznam šablón v zálohe je poškodený. Žiadne dáta neboli prepísané.');
+        }
+        if (data.savedTrainings !== undefined && !Array.isArray(data.savedTrainings)) {
+          throw new Error('História tréningov v zálohe je poškodená. Žiadne dáta neboli prepísané.');
+        }
+        if (data.currentPlan !== undefined && (!data.currentPlan || typeof data.currentPlan !== 'object' || Array.isArray(data.currentPlan))) {
+          throw new Error('Aktuálny plán tréningu v zálohe je poškodený. Žiadne dáta neboli prepísané.');
+        }
+        if (data.theme !== undefined && data.theme !== 'glass' && data.theme !== 'synthwave' && data.theme !== 'clean') {
+          throw new Error('Nastavenie farebnej témy v zálohe nie je platné. Žiadne dáta neboli prepísané.');
+        }
+
         if (
-          !Array.isArray(parsed.data.exercises) &&
-          !Array.isArray(parsed.data.templates) &&
-          (!parsed.data.currentPlan || typeof parsed.data.currentPlan !== 'object')
+          !Array.isArray(data.exercises) &&
+          !Array.isArray(data.templates) &&
+          !Array.isArray(data.savedTrainings) &&
+          (!data.currentPlan || typeof data.currentPlan !== 'object')
         ) {
-          throw new Error('Súbor neobsahuje platné dáta aplikácie TRÉNERKA KICKBOXU.');
+          throw new Error('Súbor neobsahuje žiadne platné dáta aplikácie TRÉNERKA KICKBOXU. Žiadne dáta neboli prepísané.');
         }
+
         if (bType === 'kompletna' && parsed.media !== undefined && !Array.isArray(parsed.media)) {
-          throw new Error('Sekcia médií v kompletnej zálohe je poškodená.');
+          throw new Error('Sekcia médií v kompletnej zálohe je poškodená. Žiadne dáta neboli prepísané.');
         }
-        return parsed;
+
+        return {
+          app: appId,
+          version: parsed.version || '1.0',
+          backupType: bType,
+          exportedAt: parsed.exportedAt || null,
+          data: data,
+          media: parsed.media
+        };
       }
 
       function decodeBackupMediaRecord(item) {
@@ -8373,7 +8481,7 @@
       async function applyBackupImport(parsed) {
         if (backupUiState.busy) return;
         const isFull = parsed.backupType === 'kompletna';
-        setBackupBusy(true, isFull ? 'Importujem kompletnú zálohu (texty aj médiá)...' : 'Importujem rýchlu zálohu...');
+        setBackupBusy(true, isFull ? 'Importujem kompletnú zálohu (texty aj médiá)...' : 'Importujem zálohu dát...');
 
         try {
           // 1. Pri kompletnej zálohe najskôr bezpečne dekódujeme všetky médiá pred akýmkoľvek zápisom
@@ -8388,7 +8496,7 @@
             }
           }
 
-          // 2. Zastavíme prípadné bežiace časovače
+          // 2. Zastavíme prípadné bežiace časovače a uvoľníme Wake Lock
           closePhaseTimer();
           matchTimer.status = 'idle';
           matchTimer.phase = 'round';
@@ -8397,7 +8505,7 @@
           matchTimer.warn10sFiredRound = null;
           syncGlobalWakeLock();
 
-          // 3. Zápis textových dát do localStorage
+          // 3. Zápis dát a nastavení do localStorage
           const data = parsed.data;
           if (Array.isArray(data.exercises)) {
             safeWriteStorage(STORAGE_KEYS.EXERCISES, data.exercises);
@@ -8417,9 +8525,12 @@
           if (data.matchSettings && typeof data.matchSettings === 'object') {
             safeWriteStorage(STORAGE_KEYS.MATCH_SETTINGS, data.matchSettings);
           }
+          if (data.theme === 'glass' || data.theme === 'synthwave' || data.theme === 'clean') {
+            applyTheme(data.theme, true);
+          }
 
           // 4. KRITICKÁ OCHRANA MÉDIÍ:
-          // - pri "rychla" sa IndexedDB ani mediaCache vôbec NEDOTÝKAME
+          // - pri štandardnej / rýchlej zálohe sa IndexedDB ani mediaCache vôbec NEDOTÝKAME
           // - pri "kompletna" atomicky obnovíme všetky médiá do IndexedDB aj mediaCache
           if (isFull && Array.isArray(restoredMediaRecords)) {
             setBackupStatus('Importujem... (ukladám médiá do pamäte zariadenia)', 'info');
@@ -8449,11 +8560,11 @@
 
           if (isFull) {
             const mCount = restoredMediaRecords ? restoredMediaRecords.length : 0;
-            setBackupStatus('Kompletná záloha bola úspešne importovaná (obnovených médií: ' + mCount + ').', 'ok');
-            showToast('Kompletná záloha bola importovaná (médiá: ' + mCount + ').');
+            setBackupStatus('Kompletná záloha bola úspešne nahraná (obnovených médií: ' + mCount + ').', 'ok');
+            showToast('Kompletná záloha bola úspešne nahraná (médiá: ' + mCount + ').');
           } else {
-            setBackupStatus('Rýchla záloha bola úspešne importovaná. Fotky a videá uložené v zariadení zostali nedotknuté.', 'ok');
-            showToast('Rýchla záloha bola importovaná (médiá zostali zachované).');
+            setBackupStatus('Záloha bola úspešne nahraná a zobrazenie bolo aktualizované. Fotky a videá v zariadení zostali nedotknuté.', 'ok');
+            showToast('Záloha bola úspešne nahraná.');
           }
         } catch (err) {
           setBackupStatus((err && err.message) || 'Import zálohy zlyhal.', 'error');
@@ -8468,20 +8579,20 @@
         setBackupBusy(true, 'Načítavam a overujem súbor zálohy...');
         try {
           const text = await readFileAsText(file);
-          let parsed;
+          let rawParsed;
           try {
-            parsed = JSON.parse(text);
+            rawParsed = JSON.parse(text);
           } catch (jsonErr) {
-            throw new Error('Vybraný súbor nie je platný JSON súbor.');
+            throw new Error('Vybraný súbor nie je platný JSON súbor. Žiadne dáta neboli prepísané.');
           }
-          validateParsedBackup(parsed);
+          const parsed = validateParsedBackup(rawParsed);
           setBackupBusy(false);
           setBackupStatus('', 'info');
 
           const isFull = parsed.backupType === 'kompletna';
           const typeLabel = isFull
-            ? 'Kompletná záloha (s fotkami a videami)'
-            : 'Rýchla záloha (bez médií)';
+            ? 'Kompletná záloha (vrátane fotiek a videí)'
+            : 'Štandardná JSON záloha (bez médií)';
           const createdLabel = parsed.exportedAt
             ? formatSlovakDateTime(parsed.exportedAt)
             : 'neznámy dátum';
@@ -8489,28 +8600,32 @@
           const tplCount = Array.isArray(parsed.data.templates) ? parsed.data.templates.length : 0;
           const histCount = Array.isArray(parsed.data.savedTrainings) ? parsed.data.savedTrainings.length : 0;
           const mediaCount = isFull && Array.isArray(parsed.media) ? parsed.media.length : 0;
+          const themeObj = parsed.data.theme
+            ? THEMES.find(function (t) { return t.id === parsed.data.theme; })
+            : null;
 
           const lines = [
-            'Typ zálohy: ' + typeLabel,
-            'Vytvorená: ' + createdLabel,
-            'Obsah: ' + exCount + ' cvikov, ' + tplCount + ' šablón, ' + histCount + ' uložených tréningov' + (isFull ? ', ' + mediaCount + ' médií' : ''),
+            'Súbor: ' + (file.name || 'zaloha.json'),
+            'Typ: ' + typeLabel,
+            'Dátum zálohy: ' + createdLabel,
+            'Obsah: ' + exCount + ' cvikov, ' + histCount + ' uložených tréningov, ' + tplCount + ' šablón' + (isFull ? ', ' + mediaCount + ' médií' : '') + (themeObj ? ' · Téma: ' + themeObj.label : ''),
             '',
             isFull
-              ? 'Pozor: Prepíšu sa textové dáta (localStorage) aj všetky fotky a videá uložené v tomto zariadení (IndexedDB).'
-              : 'Ochrana médií: Prepíšu sa iba textové dáta (localStorage). Všetky fotky a videá uložené v tomto zariadení (IndexedDB) zostanú zachované.'
+              ? 'Naozaj chcete prepísať aktuálne dáta aplikácie aj uložené fotky a videá v tomto zariadení?'
+              : 'Naozaj chcete prepísať aktuálne dáta aplikácie touto zálohou? (Fotky a videá v zariadení zostanú zachované.)'
           ];
 
           openConfirmDialog(
-            'Importovať zálohu?',
+            'Nahrať zálohu a prepísať dáta?',
             lines.join('\n'),
-            'Importovať a prepísať',
+            'Áno, prepísať dáta',
             function () {
               applyBackupImport(parsed);
             }
           );
         } catch (err) {
           setBackupBusy(false);
-          setBackupStatus((err && err.message) || 'Súbor zálohy sa nepodarilo načítať.', 'error');
+          setBackupStatus((err && err.message) || 'Súbor zálohy sa nepodarilo načítať. Žiadne dáta neboli prepísané.', 'error');
         }
       }
 
