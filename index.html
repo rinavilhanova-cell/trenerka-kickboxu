@@ -8158,15 +8158,32 @@
         isIOS: false
       };
 
-      function buildBackupFilename(backupType, dateObj) {
+      function detectBackupDeviceTag(userAgentOverride) {
+        const ua = typeof userAgentOverride === 'string'
+          ? userAgentOverride
+          : (navigator.userAgent || '');
+        const isIpadDesktop = typeof userAgentOverride !== 'string' &&
+          navigator.platform === 'MacIntel' &&
+          (navigator.maxTouchPoints || 0) > 1;
+        if (/iPhone|iPad|iPod/i.test(ua) || isIpadDesktop) {
+          return 'iphone';
+        }
+        if (/Android/i.test(ua)) {
+          return 'mobil';
+        }
+        return 'ntb';
+      }
+
+      function buildBackupFilename(backupType, dateObj, deviceTagOverride) {
         const d = dateObj || new Date();
         const yyyy = String(d.getFullYear());
         const mm = String(d.getMonth() + 1).padStart(2, '0');
         const dd = String(d.getDate()).padStart(2, '0');
-        if (backupType === 'kompletna') {
-          return 'trenerka-zaloha-kompletna-' + yyyy + '-' + mm + '-' + dd + '.json';
-        }
-        return 'trenerka-zaloha-' + yyyy + '-' + mm + '-' + dd + '.json';
+        const hh = String(d.getHours()).padStart(2, '0');
+        const min = String(d.getMinutes()).padStart(2, '0');
+        const typeTag = backupType === 'kompletna' ? 'komplet' : 'rychla';
+        const deviceTag = deviceTagOverride || detectBackupDeviceTag();
+        return 'trenerka-zaloha-' + typeTag + '-' + yyyy + '-' + mm + '-' + dd + '_' + hh + '-' + min + '-' + deviceTag + '.json';
       }
 
       function getLastExportTimestamp() {
@@ -8319,14 +8336,16 @@
         try {
           const now = new Date();
           const isoNow = now.toISOString();
+          const deviceTag = detectBackupDeviceTag();
           const payload = {
             app: 'trenerka-kickboxu',
             version: '3c',
             backupType: 'rychla',
+            device: deviceTag,
             exportedAt: isoNow,
             data: collectLocalStorageBackupData()
           };
-          const filename = buildBackupFilename('rychla', now);
+          const filename = buildBackupFilename('rychla', now, deviceTag);
           downloadJsonFile(payload, filename);
           saveLastExportTimestamp(isoNow);
           updateBackupModalSummary();
@@ -8372,15 +8391,17 @@
           setBackupStatus('Vytváram súbor kompletnej zálohy...', 'info');
           const now = new Date();
           const isoNow = now.toISOString();
+          const deviceTag = detectBackupDeviceTag();
           const payload = {
             app: 'trenerka-kickboxu',
             version: '3c',
             backupType: 'kompletna',
+            device: deviceTag,
             exportedAt: isoNow,
             data: collectLocalStorageBackupData(),
             media: serializedMedia
           };
-          const filename = buildBackupFilename('kompletna', now);
+          const filename = buildBackupFilename('kompletna', now, deviceTag);
           downloadJsonFile(payload, filename);
           saveLastExportTimestamp(isoNow);
           updateBackupModalSummary();
